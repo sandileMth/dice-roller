@@ -19,15 +19,12 @@
         </header>
 
         <main class="roller-core">
-            <!-- The Two Dice Playground -->
             <div class="dice-playground">
                 
-                <!-- Dice 1 Matrix Container -->
                 <div id="dice-1" class="dice-face face-1">
                     <span class="pip"></span>
                 </div>
 
-                <!-- Dice 2 Matrix Container -->
                 <div id="dice-2" class="dice-face face-6">
                     <span class="pip"></span><span class="pip"></span>
                     <span class="pip"></span><span class="pip"></span>
@@ -63,19 +60,15 @@
 
         let rollHistory = [];
 
-        // Generates the correct number of dots inside the target HTML cube based on value
         function renderDicePips(diceElement, value) {
             diceElement.innerHTML = ''; // Wipe old dots clean
             
-            // Remove previous face alignment classes safely
             for (let i = 1; i <= 6; i++) {
                 diceElement.classList.remove(`face-${i}`);
             }
             
-            // Attach the new alignment layout class matching the value
             diceElement.classList.add(`face-${value}`);
 
-            // Append the actual physical dot elements inside the box mapping matrix
             for (let i = 0; i < value; i++) {
                 const pip = document.createElement('span');
                 pip.classList.add('pip');
@@ -86,16 +79,13 @@
         rollBtn.addEventListener('click', () => {
             rollBtn.disabled = true;
             
-            // Trigger 3D rotation tumble keyframes on both elements independently
             dice1.classList.add('rolling');
             dice2.classList.add('rolling');
 
-            // Compute two separate random numbers strictly restricted between 1 and 6
             const result1 = Math.floor(Math.random() * 6) + 1;
             const result2 = Math.floor(Math.random() * 6) + 1;
             const combinedSum = result1 + result2;
 
-            // Wait 500ms for rotation tumble cycle to complete before painting outcomes
             setTimeout(() => {
                 renderDicePips(dice1, result1);
                 renderDicePips(dice2, result2);
@@ -130,5 +120,9 @@
             });
         }
     </script>
+    <footer>
+        <p>&copy; 2026 Sandile Mthethwa. Hosted via AWS Amplify.</p>
+    </footer>
+
 </body>
 </html>
