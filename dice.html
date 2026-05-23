@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Double Dice Roller</title>
+    <link rel="preconnect" href="https://googleapis.com">
+    <link rel="preconnect" href="https://gstatic.com" crossorigin>
+    <link href="https://googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="dice-style.css">
+</head>
+<body>
+
+    <div class="roller-wrapper">
+        <header class="roller-header">
+            <span class="utility-tag">Interactive Utility</span>
+            <h1>Double Dice Roller</h1>
+            <p class="utility-intro">A dual 6-sided dice roller<br>Not to be used for GAMBLING</p>
+        </header>
+
+        <main class="roller-core">
+            <!-- The Two Dice Playground -->
+            <div class="dice-playground">
+                
+                <!-- Dice 1 Matrix Container -->
+                <div id="dice-1" class="dice-face face-1">
+                    <span class="pip"></span>
+                </div>
+
+                <!-- Dice 2 Matrix Container -->
+                <div id="dice-2" class="dice-face face-6">
+                    <span class="pip"></span><span class="pip"></span>
+                    <span class="pip"></span><span class="pip"></span>
+                    <span class="pip"></span><span class="pip"></span>
+                </div>
+
+            </div>
+
+            <div class="total-display-row">
+                <span>Sum:</span> <strong id="roll-total">7</strong>
+            </div>
+
+            <!-- Operational Control Panels -->
+            <div class="roller-controls">
+                <button type="button" id="roll-btn" class="action-btn">Roll Dice</button>
+                <div class="history-panel">
+                    <h3>Roll History</h3>
+                    <div id="history-log" class="log-row">
+                        <span class="empty-log">No history yet</span>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- THE DUAL DICE LOGIC -->
+    <script>
+        const dice1 = document.getElementById('dice-1');
+        const dice2 = document.getElementById('dice-2');
+        const rollBtn = document.getElementById('roll-btn');
+        const totalDisplay = document.getElementById('roll-total');
+        const historyLog = document.getElementById('history-log');
+
+        let rollHistory = [];
+
+        // Generates the correct number of dots inside the target HTML cube based on value
+        function renderDicePips(diceElement, value) {
+            diceElement.innerHTML = ''; // Wipe old dots clean
+            
+            // Remove previous face alignment classes safely
+            for (let i = 1; i <= 6; i++) {
+                diceElement.classList.remove(`face-${i}`);
+            }
+            
+            // Attach the new alignment layout class matching the value
+            diceElement.classList.add(`face-${value}`);
+
+            // Append the actual physical dot elements inside the box mapping matrix
+            for (let i = 0; i < value; i++) {
+                const pip = document.createElement('span');
+                pip.classList.add('pip');
+                diceElement.appendChild(pip);
+            }
+        }
+
+        rollBtn.addEventListener('click', () => {
+            rollBtn.disabled = true;
+            
+            // Trigger 3D rotation tumble keyframes on both elements independently
+            dice1.classList.add('rolling');
+            dice2.classList.add('rolling');
+
+            // Compute two separate random numbers strictly restricted between 1 and 6
+            const result1 = Math.floor(Math.random() * 6) + 1;
+            const result2 = Math.floor(Math.random() * 6) + 1;
+            const combinedSum = result1 + result2;
+
+            // Wait 500ms for rotation tumble cycle to complete before painting outcomes
+            setTimeout(() => {
+                renderDicePips(dice1, result1);
+                renderDicePips(dice2, result2);
+                
+                totalDisplay.textContent = combinedSum;
+
+                dice1.classList.remove('rolling');
+                dice2.classList.remove('rolling');
+                rollBtn.disabled = false;
+
+                updateHistoryLog(`${result1}+${result2}`);
+            }, 500);
+        });
+
+        function updateHistoryLog(logString) {
+            if (rollHistory.length === 0) {
+                historyLog.innerHTML = '';
+            }
+
+            rollHistory.unshift(logString);
+            
+            if (rollHistory.length > 7) {
+                rollHistory.pop();
+            }
+
+            historyLog.innerHTML = '';
+            rollHistory.forEach(roll => {
+                const badge = document.createElement('span');
+                badge.classList.add('history-badge');
+                badge.textContent = roll;
+                historyLog.appendChild(badge);
+            });
+        }
+    </script>
+</body>
+</html>
